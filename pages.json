@@ -1,0 +1,91 @@
+{
+	"pages": [
+		{
+			"path": "pages/run/home",
+			"style": {
+				"navigationBarTitleText": "去开跑",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F8EE"
+			}
+		},
+		{
+			"path": "pages/run/hud",
+			"style": {
+				"navigationBarTitleText": "跑步进行中",
+				"navigationStyle": "custom",
+				"backgroundColor": "#141619"
+			}
+		},
+		{
+			"path": "pages/run/summary",
+			"style": {
+				"navigationBarTitleText": "运动结算",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F8EE"
+			}
+		},
+		{
+			"path": "pages/events/square",
+			"style": {
+				"navigationBarTitleText": "校园热赛",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F5FB"
+			}
+		},
+		{
+			"path": "pages/events/detail",
+			"style": {
+				"navigationBarTitleText": "赛事详情",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F5FB"
+			}
+		},
+		{
+			"path": "pages/events/ranking",
+			"style": {
+				"navigationBarTitleText": "校园榜单",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F5FB"
+			}
+		},
+		{
+			"path": "pages/community/feed",
+			"style": {
+				"navigationBarTitleText": "搭子广场",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F3FAF7"
+			}
+		},
+		{
+			"path": "pages/community/meetup-detail",
+			"style": {
+				"navigationBarTitleText": "组局详情",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F3FAF7"
+			}
+		},
+		{
+			"path": "pages/community/create-meetup",
+			"style": {
+				"navigationBarTitleText": "发起组局",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F3FAF7"
+			}
+		},
+		{
+			"path": "pages/profile/index",
+			"style": {
+				"navigationBarTitleText": "我的",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F6F8FA"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "搭伙 · 运动校园",
+		"navigationBarBackgroundColor": "#F4F8EE",
+		"backgroundColor": "#F4F8EE"
+	},
+	"uniIdRouter": {}
+}
