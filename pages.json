@@ -1,6 +1,38 @@
 {
 	"pages": [
 		{
+			"path": "pages/auth/splash",
+			"style": {
+				"navigationBarTitleText": "搭伙 · 运动校园",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F8EE"
+			}
+		},
+		{
+			"path": "pages/auth/onboarding",
+			"style": {
+				"navigationBarTitleText": "欢迎来到搭伙",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F8EE"
+			}
+		},
+		{
+			"path": "pages/auth/login",
+			"style": {
+				"navigationBarTitleText": "登录与注册",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F6F8FA"
+			}
+		},
+		{
+			"path": "pages/auth/verify",
+			"style": {
+				"navigationBarTitleText": "校园身份认证",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F3FAF7"
+			}
+		},
+		{
 			"path": "pages/run/home",
 			"style": {
 				"navigationBarTitleText": "去开跑",
@@ -13,13 +45,29 @@
 			"style": {
 				"navigationBarTitleText": "跑步进行中",
 				"navigationStyle": "custom",
-				"backgroundColor": "#141619"
+				"backgroundColor": "#F4F8EE"
 			}
 		},
 		{
 			"path": "pages/run/summary",
 			"style": {
 				"navigationBarTitleText": "运动结算",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F8EE"
+			}
+		},
+		{
+			"path": "pages/run/routes",
+			"style": {
+				"navigationBarTitleText": "校园热路线",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F8EE"
+			}
+		},
+		{
+			"path": "pages/run/perks",
+			"style": {
+				"navigationBarTitleText": "校园福利社",
 				"navigationStyle": "custom",
 				"backgroundColor": "#F4F8EE"
 			}
@@ -73,9 +121,49 @@
 			}
 		},
 		{
+			"path": "pages/health/dashboard",
+			"style": {
+				"navigationBarTitleText": "运动健康",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F3FAF7"
+			}
+		},
+		{
+			"path": "pages/social/inbox",
+			"style": {
+				"navigationBarTitleText": "消息与通知",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F6F8FA"
+			}
+		},
+		{
+			"path": "pages/social/chat",
+			"style": {
+				"navigationBarTitleText": "小队群聊",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F3FAF7"
+			}
+		},
+		{
 			"path": "pages/profile/index",
 			"style": {
 				"navigationBarTitleText": "我的",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F6F8FA"
+			}
+		},
+		{
+			"path": "pages/profile/schedule",
+			"style": {
+				"navigationBarTitleText": "我的日程与票夹",
+				"navigationStyle": "custom",
+				"backgroundColor": "#F4F5FB"
+			}
+		},
+		{
+			"path": "pages/profile/settings",
+			"style": {
+				"navigationBarTitleText": "设置与隐私",
 				"navigationStyle": "custom",
 				"backgroundColor": "#F6F8FA"
 			}

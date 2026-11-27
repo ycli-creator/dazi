@@ -1,68 +1,86 @@
 <template>
-	<view class="page-shell page-shell--community safe-top">
-		<view class="header-row">
-			<image class="art-title" src="/static/typography/TYP-04.png" mode="heightFix" />
-			<view class="create-btn" @tap="go('/pages/community/create-meetup')">+ 发起组局</view>
-		</view>
-
-		<!-- Bento 社区快捷入口 [ICO-06 ~ ICO-10] -->
-		<view class="bento-strip">
-			<view class="bento-chip glass-card" v-for="b in bentoItems" :key="b.label" @tap="selectSport(b.sport)">
-				<image class="bento-icon" :src="b.icon" mode="aspectFit" />
-				<text class="bento-label">{{ b.label }}</text>
-			</view>
-		</view>
-
-		<!-- 双列主题海报卡 [IMG-06 + TYP-05] & [IMG-07 + TYP-06] -->
-		<view class="poster-grid">
-			<view
-				v-for="item in posterMeetups"
-				:key="item.id"
-				class="poster-card"
-				@tap="openMeetup(item.id)"
-			>
-				<image class="poster-img" :src="item.poster" mode="aspectFill" />
-				<view class="poster-top">
-					<image v-if="item.titleArt" class="poster-art" :src="item.titleArt" mode="widthFix" />
-					<text v-else class="poster-fallback-title">{{ item.title }}</text>
-				</view>
-				<view class="poster-foot">
-					<text class="poster-meta">{{ item.time }}</text>
-					<text class="poster-count">{{ item.joinedCount }}/{{ item.maxCount }} 人</text>
+	<view class="page-shell page-shell--social safe-top screen">
+		<text class="watermark">PLAY!</text>
+		<view class="content">
+			<view class="between">
+				<image class="art" src="/static/typography/TYP-04.png" mode="aspectFit" />
+				<view class="row">
+					<view class="bell center" @tap="go('/pages/social/inbox')">🔔</view>
+					<text class="pill black launch" @tap="go('/pages/community/create-meetup')">✎ 发组局</text>
 				</view>
 			</view>
-		</view>
-
-		<!-- 最新校园组局列表 -->
-		<view class="section-head">
-			<text class="section-title">最新搭子组局</text>
-			<text class="section-filter" @tap="activeSport = '全部'">{{ activeSport === '全部' ? '共 ' + filteredMeetups.length + ' 局' : '清除筛选' }}</text>
-		</view>
-
-		<view class="meetup-list">
-			<view
-				v-for="m in filteredMeetups"
-				:key="m.id"
-				class="meetup-card glass-card"
-				@tap="openMeetup(m.id)"
-			>
-				<image class="meetup-thumb" :src="m.poster" mode="aspectFill" />
-				<view class="meetup-body">
-					<view class="meetup-tags">
-						<text class="sport-tag">{{ m.sport }}</text>
-						<text class="count-tag">{{ m.joinedCount }}/{{ m.maxCount }} 人</text>
-					</view>
-					<text class="meetup-title">{{ m.title }}</text>
-					<text class="meetup-loc">{{ m.time }} · {{ m.location }}</text>
-					<view class="meetup-host">
-						<image class="host-avatar" :src="m.hostAvatar" mode="aspectFill" />
-						<text class="host-name">局主 {{ m.hostName }}</text>
-						<text class="join-state">{{ m.joined ? '已加入' : '去看看 ›' }}</text>
+			<view class="between online">
+				<text class="strong">在线运动搭子 · 128人在线</text>
+				<text class="small" @tap="filter = '全部'">全部 ›</text>
+			</view>
+			<scroll-view scroll-x>
+				<view class="people between">
+					<view
+						v-for="p in people"
+						:key="p.name"
+						class="person"
+						:style="{ '--accent': p.accent, '--tint': p.tint }"
+					>
+						<image class="portrait" :src="p.avatar" mode="aspectFill" />
+						<text class="strong">{{ p.name }}</text>
+						<text class="status">{{ p.status }}</text>
 					</view>
 				</view>
+			</scroll-view>
+			<view class="bentos">
+				<view
+					v-for="(b, i) in bentos"
+					:key="b.label"
+					class="bento between"
+					:class="{ big: i < 2, active: filter === b.filter }"
+					:style="{ background: b.bg }"
+					@tap="choose(b.filter)"
+				>
+					<view>
+						<text class="strong">{{ b.label }}</text>
+						<text class="note">{{ b.sub }}</text>
+					</view>
+					<image :src="b.icon" mode="aspectFit" />
+				</view>
+			</view>
+			<view class="posters">
+				<view v-for="m in posters" :key="m.id" class="poster" @tap="open(m)">
+					<view class="scene">
+						<image class="photo" :src="m.poster" mode="aspectFill" />
+						<view class="shade"></view>
+						<text class="pill badge" :class="m.sport === '飞盘' ? 'lime' : 'black'">
+							{{ m.sport === '飞盘' ? '报名中' : '🔥 热门' }}
+						</text>
+						<view class="caption">
+							<image :src="m.titleArt" mode="aspectFit" />
+							<text>{{ m.desc.split('！')[0] }}</text>
+						</view>
+						<text class="when">
+							📍 {{ m.sport === '飞盘' ? '本部大草坪' : '田径场南门' }} · {{ m.shortTime }}
+						</text>
+					</view>
+					<view class="between wants">
+						<text>{{ m.wantsCount }}人想去</text>
+						<text class="heart" @tap.stop="like(m)">{{ m.liked ? '♥' : '♡' }}</text>
+					</view>
+				</view>
+			</view>
+			<view v-for="m in extra" :key="m.id" class="listing row" @tap="open(m)">
+				<image :src="m.poster" mode="aspectFill" />
+				<view class="flex">
+					<text class="strong">{{ m.title }}</text>
+					<text class="note">{{ m.shortTime }} · {{ m.location }}</text>
+				</view>
+				<text>{{ m.joinedCount }}/{{ m.maxCount }} ›</text>
+			</view>
+			<view class="invite between" @tap="go('/pages/social/chat')">
+				<view>
+					<text class="strong">小饼干约 19:30 田径场慢跑 5km</text>
+					<text class="note">距你 320m · 配速 6′00″ 轻松聊</text>
+				</view>
+				<text class="pill">一起</text>
 			</view>
 		</view>
-
 		<FloatingTabBar current="community" />
 	</view>
 </template>
@@ -70,251 +88,313 @@
 <script setup>
 import { ref, computed } from 'vue'
 import FloatingTabBar from '@/components/FloatingTabBar.vue'
-import { appStore } from '@/store/appStore.js'
-
-const activeSport = ref('全部')
-
-const bentoItems = [
-	{ label: '极速找搭', icon: '/static/icons_glass/ICO-06.png', sport: '全部' },
-	{ label: '周末主题局', icon: '/static/icons_glass/ICO-07.png', sport: '飞盘' },
-	{ label: '部落大厅', icon: '/static/icons_glass/ICO-08.png', sport: '全部' },
-	{ label: '打卡挑战', icon: '/static/icons_glass/ICO-09.png', sport: '跑步' },
-	{ label: '约球广场', icon: '/static/icons_glass/ICO-10.png', sport: '篮球' }
-]
-
-const posterMeetups = computed(() => appStore.meetups.slice(0, 2))
-const filteredMeetups = computed(() => {
-	if (activeSport.value === '全部') return appStore.meetups
-	return appStore.meetups.filter((m) => m.sport === activeSport.value)
-})
-
-function selectSport(sport) {
-	activeSport.value = sport
+import { appStore, persistStore } from '@/store/appStore.js'
+const people = [
+	['柠檬汽水', '晨跑中', '#10b981', '#d9f9e8'],
+	['智慧树', '差1人', '#7c3aed', '#eee7fc'],
+	['小学生', '约球中', '#fa3561', '#ffe3ea'],
+	['阿飞', '飞盘局', '#e78a12', '#fff1cf'],
+	['星星眼', '夜跑', '#009ada', '#dff5ff'],
+].map(([name, status, accent, tint], i) => ({
+	name,
+	status,
+	accent,
+	tint,
+	avatar: '/static/avatars/AVT-0' + (i + 1) + '.png',
+}))
+const bentos = [
+	['极速找搭', '3秒匹配同配速', '附近', '#eaf5fc'],
+	['周末主题局', '飞盘 / 露营 / 骑行', '周末', '#f0ebfc'],
+	['部落大厅', '同院同好', '全部', '#e8faef'],
+	['打卡挑战', '限定称号', '跑步', '#fbf5df'],
+	['约球广场', '组班开拼场', '篮球', '#fceff3'],
+].map(([label, sub, filter, bg], i) => ({
+	label,
+	sub,
+	filter,
+	bg,
+	icon: '/static/icons_glass/ICO-' + String(i + 6).padStart(2, '0') + '.png',
+}))
+const filter = ref('')
+const featured = ['mtp-frisbee', 'mtp-night-run']
+const visible = computed(() =>
+	appStore.meetups.filter((m) => {
+		if (filter.value === '附近') return parseInt(m.distanceText.match(/\d+/)?.[0] || '0') <= 500
+		if (filter.value === '周末') return /周六|周日|周末/.test(m.time)
+		return !filter.value || filter.value === '全部' || m.sport === filter.value
+	})
+)
+const posters = computed(() => featured.map((id) => visible.value.find((m) => m.id === id)).filter(Boolean))
+const extra = computed(() =>
+	visible.value.filter((m) => !featured.includes(m.id) && (filter.value || m.id !== 'mtp-basketball'))
+)
+function choose(value) {
+	filter.value = filter.value === value ? '' : value
 }
-
 function go(url) {
 	uni.navigateTo({ url })
 }
-
-function openMeetup(id) {
-	uni.navigateTo({ url: `/pages/community/meetup-detail?id=${id}` })
+function open(m) {
+	go('/pages/community/meetup-detail?id=' + m.id)
+}
+function like(m) {
+	m.liked = !m.liked
+	m.wantsCount += m.liked ? 1 : -1
+	persistStore()
 }
 </script>
 
 <style scoped>
-.header-row {
-	padding: 0 32rpx 20rpx;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
+.screen {
+	font-size: 24rpx;
+	box-sizing: border-box;
+	color: #141619;
+	background-size: 100% 420rpx;
+	background-repeat: no-repeat;
 }
-
-.art-title {
-	height: 82rpx;
-	width: 260rpx;
-}
-
-.create-btn {
-	background: #141619;
-	color: #A7F3D0;
-	font-size: 26rpx;
-	font-weight: 700;
-	padding: 14rpx 28rpx;
-	border-radius: 999rpx;
-}
-
-.bento-strip {
-	padding: 0 32rpx 24rpx;
-	display: flex;
-	gap: 14rpx;
-	overflow-x: auto;
-}
-
-.bento-chip {
-	flex: 1;
-	min-width: 124rpx;
-	padding: 18rpx 10rpx;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 8rpx;
-}
-
-.bento-icon {
-	width: 72rpx;
-	height: 72rpx;
-}
-
-.bento-label {
-	font-size: 21rpx;
-	font-weight: 700;
-	color: var(--ink-primary);
-	white-space: nowrap;
-}
-
-.poster-grid {
-	padding: 0 32rpx 28rpx;
-	display: flex;
-	gap: 20rpx;
-}
-
-.poster-card {
-	flex: 1;
-	height: 396rpx;
-	border-radius: 36rpx;
-	overflow: hidden;
+.content {
 	position: relative;
-	box-shadow: var(--shadow-soft);
+	padding: 0 32rpx;
 }
-
-.poster-img {
-	width: 100%;
-	height: 100%;
+.row,
+.between,
+.center {
+	display: flex;
+	align-items: center;
+}
+.between {
+	justify-content: space-between;
+	gap: 12rpx;
+}
+.center {
+	justify-content: center;
+}
+.row {
+	gap: 14rpx;
+}
+.flex {
+	flex: 1;
+	min-width: 0;
+}
+.title {
+	font-size: 28rpx;
+	font-weight: 850;
+}
+.strong {
+	font-weight: 750;
+}
+.small {
+	font-size: 21rpx;
+	color: #53617a;
+}
+.note {
+	display: block;
+	font-size: 19rpx;
+	color: #687690;
+	margin-top: 5rpx;
+}
+.pill {
+	display: inline-block;
+	padding: 5rpx 16rpx;
+	border-radius: 99rpx;
+	font-size: 19rpx;
+	line-height: 1.4;
+	font-weight: 750;
+}
+.lime {
+	background: #c6fa4b;
+	color: #151619;
+}
+.black {
+	background: #141619;
+	color: white;
+}
+.avatar {
+	width: 68rpx;
+	height: 68rpx;
+	border-radius: 50%;
+	background: #eef3f6;
+}
+.photo,
+.shade {
 	position: absolute;
 	inset: 0;
-}
-
-.poster-top {
-	position: relative;
-	z-index: 2;
-	padding: 24rpx 20rpx 0;
-}
-
-.poster-art {
 	width: 100%;
+	height: 100%;
 }
-
-.poster-fallback-title {
-	font-size: 34rpx;
-	font-weight: 900;
-	color: #ffffff;
+.shade {
+	background: linear-gradient(
+		180deg,
+		rgba(12, 14, 30, 0.18),
+		rgba(12, 14, 30, 0.08) 34%,
+		rgba(12, 14, 30, 0.83)
+	);
 }
-
-.poster-foot {
-	position: absolute;
-	left: 16rpx;
-	right: 16rpx;
-	bottom: 16rpx;
-	z-index: 2;
-	background: rgba(20, 22, 25, 0.72);
-	backdrop-filter: blur(12px);
-	border-radius: 24rpx;
-	padding: 14rpx 18rpx;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
+.screen {
+	background-color: #f3faf7;
 }
-
-.poster-meta {
-	font-size: 22rpx;
-	color: #ffffff;
+.watermark {
+	color: #188955;
 }
-
-.poster-count {
-	font-size: 22rpx;
-	font-weight: 700;
-	color: #A7F3D0;
+.art {
+	width: 226rpx;
+	height: 78rpx;
 }
-
-.section-head {
-	margin: 0 32rpx 18rpx;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
+.launch {
+	padding: 11rpx 24rpx;
 }
-
-.section-title {
-	font-size: 34rpx;
-	font-weight: 800;
-	color: var(--ink-primary);
-}
-
-.section-filter {
+.bell {
+	width: 52rpx;
+	height: 52rpx;
+	background: #ffffffbc;
+	border-radius: 50%;
 	font-size: 24rpx;
-	color: #059669;
-	font-weight: 600;
 }
-
-.meetup-list {
-	padding: 0 32rpx;
+.online {
+	margin: 24rpx 0 14rpx;
+}
+.people {
+	min-width: 100%;
+	gap: 16rpx;
+}
+.person {
 	display: flex;
 	flex-direction: column;
-	gap: 20rpx;
+	align-items: center;
+	gap: 5rpx;
+	font-size: 20rpx;
 }
-
-.meetup-card {
-	padding: 20rpx;
+.portrait {
+	width: 90rpx;
+	height: 90rpx;
+	border-radius: 50%;
+	border: 4rpx solid var(--accent);
+	background: white;
+}
+.status {
+	color: var(--accent);
+	background: var(--tint);
+	border-radius: 40rpx;
+	font-size: 17rpx;
+	font-weight: bold;
+	padding: 3rpx 12rpx;
+}
+.bentos {
 	display: flex;
-	gap: 20rpx;
+	flex-wrap: wrap;
+	gap: 16rpx;
+	margin: 22rpx 0;
 }
-
-.meetup-thumb {
-	width: 184rpx;
-	height: 184rpx;
-	border-radius: 26rpx;
+.bento {
+	position: relative;
+	flex: 1 1 28%;
+	min-width: 0;
+	height: 90rpx;
+	border: 3rpx solid white;
+	border-radius: 28rpx;
+	padding: 12rpx 15rpx;
+	overflow: hidden;
+}
+.bento.big {
+	flex-basis: 46%;
+	height: 135rpx;
+	padding: 20rpx;
+}
+.bento image {
+	width: 46rpx;
+	height: 50rpx;
 	flex-shrink: 0;
 }
-
-.meetup-body {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
+.bento.big image {
+	width: 78rpx;
+	height: 78rpx;
 }
-
-.meetup-tags {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-}
-
-.sport-tag {
-	font-size: 20rpx;
-	font-weight: 700;
-	color: #047857;
-	background: rgba(167, 243, 208, 0.65);
-	padding: 6rpx 16rpx;
-	border-radius: 999rpx;
-}
-
-.count-tag {
+.bento .strong {
 	font-size: 22rpx;
-	font-weight: 700;
-	color: var(--ink-secondary);
 }
-
-.meetup-title {
-	font-size: 32rpx;
-	font-weight: 800;
-	color: var(--ink-primary);
+.bento.big .strong {
+	font-size: 26rpx;
 }
-
-.meetup-loc {
-	font-size: 23rpx;
-	color: var(--ink-secondary);
+.bento .note {
+	font-size: 17rpx;
 }
-
-.meetup-host {
+.bento.active {
+	border-color: #13b981;
+}
+.posters {
 	display: flex;
-	align-items: center;
-	gap: 10rpx;
+	gap: 18rpx;
 }
-
-.host-avatar {
-	width: 40rpx;
-	height: 40rpx;
-	border-radius: 50%;
+.poster {
+	width: calc(50% - 9rpx);
+	background: white;
+	overflow: hidden;
+	border-radius: 32rpx;
+	border: 2rpx solid #e7f0eb;
 }
-
-.host-name {
-	font-size: 22rpx;
-	color: var(--ink-secondary);
-	flex: 1;
+.scene {
+	height: 325rpx;
+	position: relative;
+	background: #163e47;
 }
-
-.join-state {
-	font-size: 24rpx;
+.badge {
+	position: absolute;
+	left: 18rpx;
+	top: 18rpx;
+}
+.caption {
+	position: absolute;
+	top: 40%;
+	left: 10rpx;
+	right: 10rpx;
+	text-align: center;
+	color: #edffad;
+	font-size: 18rpx;
 	font-weight: 700;
-	color: #10B981;
+}
+.caption image {
+	display: block;
+	width: 100%;
+	height: 62rpx;
+	filter: drop-shadow(0 3rpx 5rpx #192d2c);
+}
+.when {
+	position: absolute;
+	bottom: 18rpx;
+	left: 16rpx;
+	color: white;
+	font-size: 17rpx;
+}
+.wants {
+	padding: 10rpx 20rpx;
+	font-size: 21rpx;
+	color: #475467;
+}
+.heart {
+	font-size: 28rpx;
+	color: #ff365e;
+}
+.invite,
+.listing {
+	background: white;
+	padding: 16rpx 22rpx;
+	border-radius: 30rpx;
+	margin-top: 20rpx;
+	font-size: 22rpx;
+}
+.invite {
+	position: sticky;
+	bottom: 180rpx;
+	border: 2rpx solid #a7efd5;
+}
+.invite .pill {
+	background: #10b981;
+	color: white;
+	padding: 8rpx 22rpx;
+}
+.listing image {
+	width: 90rpx;
+	height: 80rpx;
+	border-radius: 18rpx;
 }
 </style>

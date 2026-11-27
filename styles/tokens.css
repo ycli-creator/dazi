@@ -1,82 +1,100 @@
-/* 《搭伙 · 运动校园》v2.6（方案 C · 分频道青春色）全局设计变量 */
+/* 《搭伙 · 运动校园》v2.5 / v2.6（方案 C · 分频道青春色）全局设计变量 */
 :root,
 page {
 	/* 通用压阵与文字色 */
 	--ink-primary: #141619;
-	--ink-secondary: #4B5563;
-	--ink-muted: #8B95A5;
+	--ink-secondary: #475467;
+	--ink-muted: #667085;
 	--surface-white: #FFFFFF;
-	--surface-glass: rgba(255, 255, 255, 0.78);
-	--surface-glass-border: rgba(255, 255, 255, 0.9);
+	--surface-glass: rgba(255, 255, 255, 0.88);
+	--surface-glass-border: rgba(255, 255, 255, 0.96);
 
-	/* 01 / 02 / 07 跑步频道 · 酸橙活力绿 */
+	/* 01 / 02 / 07 / 12 / 13 / 18 / 19 跑步与活力频道 · 酸橙活力绿 */
 	--run-top: #C6FA4B;
 	--run-air: #B2F5EA;
 	--bg-run: #F4F8EE;
 	--run-dark: #141619;
-	--run-accent: #22C55E;
+	--run-energy: #22C55E;
 
-	/* 03 / 04 / 10 赛事与榜单频道 · 冰川蓝 × 电光紫 */
+	/* 03 / 04 / 10 / 15 / 22 赛事与榜单频道 · 冰川蓝 × 电光紫 */
 	--event-top: #CBE7FF;
 	--event-air: #DFD3FF;
 	--bg-event: #F4F5FB;
 	--event-dark: #1B1538;
-	--event-accent: #6C3CE9;
+	--event-violet: #6C3CE9;
 	--event-neon: #B8F22C;
 
-	/* 05 / 08 / 09 社区搭子圈频道 · 薄荷青 */
-	--community-top: #A7F3D0;
-	--community-air: #D9F99D;
-	--bg-community: #F3FAF7;
-	--community-dark: #141619;
-	--community-accent: #10B981;
+	/* 05 / 06 / 08 / 09 / 14 / 17 / 21 社区与健康频道 · 薄荷青 */
+	--social-top: #A7F3D0;
+	--social-air: #D9F99D;
+	--bg-social: #F3FAF7;
+	--social-dark: #141619;
+	--social-emerald: #10B981;
 
-	/* 06 我的个人中心 · 珠光三色轻弥散 */
+	/* 11 / 16 / 20 / 23 个人与通用频道 · 珠光三色轻弥散 */
 	--profile-top: #DDF9EE;
 	--profile-air: #E2EEFF;
 	--bg-profile: #F6F8FA;
 	--profile-dark: #141619;
-	--profile-accent: #B8F22C;
+	--accent-lime: #B8F22C;
+	--accent-amber: #FFAB1A;
 
 	/* 圆角与阴影 */
-	--radius-card: 36rpx;
+	--radius-card: 44rpx;
+	--radius-md: 32rpx;
 	--radius-pill: 999rpx;
-	--shadow-soft: 0 12rpx 32rpx rgba(20, 22, 25, 0.06);
-	--shadow-float: 0 16rpx 40rpx rgba(20, 22, 25, 0.14);
+	--shadow-soft: 0 12rpx 32rpx rgba(15, 23, 42, 0.06);
+	--shadow-card: 0 16rpx 38rpx rgba(15, 23, 42, 0.08);
+	--shadow-float: 0 18rpx 44rpx rgba(20, 22, 25, 0.2);
 }
 
 .page-shell {
 	min-height: 100vh;
-	padding-bottom: 180rpx;
+	padding-bottom: 200rpx;
+	position: relative;
+	overflow-x: hidden;
+}
+
+.page-shell--full {
+	min-height: 100vh;
 	position: relative;
 	overflow-x: hidden;
 }
 
 .page-shell--run {
 	background:
-		radial-gradient(circle at 12% 0%, rgba(198, 250, 75, 0.55) 0%, rgba(198, 250, 75, 0) 48%),
-		radial-gradient(circle at 88% 4%, rgba(178, 245, 234, 0.55) 0%, rgba(178, 245, 234, 0) 46%),
+		radial-gradient(circle at 8% 0%, rgba(198, 250, 75, 0.72) 0%, rgba(198, 250, 75, 0.22) 32%, rgba(198, 250, 75, 0) 56%),
+		radial-gradient(circle at 90% 4%, rgba(178, 245, 234, 0.65) 0%, rgba(178, 245, 234, 0.18) 32%, rgba(178, 245, 234, 0) 54%),
+		var(--bg-run);
+}
+
+.page-shell--perks {
+	background:
+		radial-gradient(circle at 10% 0%, rgba(254, 240, 138, 0.68) 0%, rgba(254, 240, 138, 0) 52%),
+		radial-gradient(circle at 90% 4%, rgba(254, 215, 170, 0.6) 0%, rgba(254, 215, 170, 0) 50%),
 		var(--bg-run);
 }
 
 .page-shell--event {
 	background:
-		radial-gradient(circle at 12% 0%, rgba(203, 231, 255, 0.72) 0%, rgba(203, 231, 255, 0) 48%),
-		radial-gradient(circle at 90% 4%, rgba(223, 211, 255, 0.65) 0%, rgba(223, 211, 255, 0) 46%),
+		radial-gradient(circle at 10% 0%, rgba(203, 231, 255, 0.82) 0%, rgba(203, 231, 255, 0) 54%),
+		radial-gradient(circle at 90% 4%, rgba(223, 211, 255, 0.75) 0%, rgba(223, 211, 255, 0) 52%),
 		var(--bg-event);
 }
 
+.page-shell--social,
 .page-shell--community {
 	background:
-		radial-gradient(circle at 14% 0%, rgba(167, 243, 208, 0.65) 0%, rgba(167, 243, 208, 0) 48%),
-		radial-gradient(circle at 88% 4%, rgba(217, 249, 157, 0.55) 0%, rgba(217, 249, 157, 0) 46%),
-		var(--bg-community);
+		radial-gradient(circle at 12% 0%, rgba(167, 243, 208, 0.75) 0%, rgba(167, 243, 208, 0) 54%),
+		radial-gradient(circle at 88% 4%, rgba(217, 249, 157, 0.64) 0%, rgba(217, 249, 157, 0) 52%),
+		var(--bg-social);
 }
 
 .page-shell--profile {
 	background:
-		radial-gradient(circle at 15% 0%, rgba(221, 249, 238, 0.85) 0%, rgba(221, 249, 238, 0) 48%),
-		radial-gradient(circle at 86% 6%, rgba(226, 238, 255, 0.85) 0%, rgba(226, 238, 255, 0) 48%),
+		radial-gradient(circle at 12% 0%, rgba(221, 249, 238, 0.9) 0%, rgba(221, 249, 238, 0) 52%),
+		radial-gradient(circle at 88% 4%, rgba(226, 238, 255, 0.9) 0%, rgba(226, 238, 255, 0) 52%),
+		radial-gradient(circle at 46% 6%, rgba(198, 250, 75, 0.25) 0%, rgba(198, 250, 75, 0) 36%),
 		var(--bg-profile);
 }
 
@@ -89,5 +107,52 @@ page {
 }
 
 .safe-top {
-	padding-top: calc(var(--status-bar-height, 44rpx) + 20rpx);
+	padding-top: calc(var(--status-bar-height, 44rpx) + 18rpx);
+}
+
+.watermark {
+	position: absolute;
+	right: 28rpx;
+	top: 108rpx;
+	font-size: 120rpx;
+	font-weight: 900;
+	font-style: italic;
+	letter-spacing: -2rpx;
+	pointer-events: none;
+	user-select: none;
+	z-index: 0;
+	opacity: 0.08;
+}
+
+.kinetic-num {
+	font-family: "Barlow Condensed", "DIN Alternate", "SF Pro Display", -apple-system, sans-serif;
+	font-weight: 900;
+	font-style: italic;
+	letter-spacing: -1rpx;
+}
+
+.cta-black {
+	height: 104rpx;
+	border-radius: 999rpx;
+	background: #141619;
+	color: #C6FA4B;
+	font-size: 30rpx;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 18rpx 38rpx rgba(20, 22, 25, 0.2);
+}
+
+.cta-violet {
+	height: 104rpx;
+	border-radius: 999rpx;
+	background: #1B1538;
+	color: #B8F22C;
+	font-size: 30rpx;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 18rpx 38rpx rgba(27, 21, 56, 0.24);
 }

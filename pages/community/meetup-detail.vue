@@ -1,46 +1,74 @@
 <template>
-	<view class="page-shell page-shell--community">
-		<view class="cover-wrap">
-			<image class="cover-img" :src="meetup.poster" mode="aspectFill" />
-			<view class="cover-scrim"></view>
-			<view class="top-bar safe-top">
-				<view class="back-pill" @tap="goBack">‹ 返回搭子圈</view>
+	<view class="page-shell page-shell--social screen">
+		<view class="hero">
+			<image class="photo" :src="m.poster" mode="aspectFill" />
+			<view class="shade"></view>
+			<view class="safe-top">
+				<SubNavBar dark right-text="⇧" fallback-url="/pages/community/feed" @right-tap="share" />
 			</view>
-			<view class="cover-info">
-				<view class="sport-badge">{{ meetup.sport }}组局</view>
-				<text class="cover-title">{{ meetup.title }}</text>
-			</view>
-		</view>
-
-		<view class="info-card glass-card">
-			<view class="meta-row">
-				<text class="meta-label">活动时间</text>
-				<text class="meta-val">{{ meetup.time }}</text>
-			</view>
-			<view class="meta-row">
-				<text class="meta-label">集合地点</text>
-				<text class="meta-val">{{ meetup.location }}</text>
-			</view>
-			<view class="meta-row">
-				<text class="meta-label">人数进度</text>
-				<text class="meta-val">{{ meetup.joinedCount }} / {{ meetup.maxCount }} 人</text>
+			<view class="hero-copy">
+				<view class="row">
+					<text class="pill lime">热报中 · 仅剩 {{ seats }} 位</text>
+					<text class="pill black">免费参与</text>
+				</view>
+				<view class="headline">{{ m.title }}</view>
 			</view>
 		</view>
-
-		<view class="info-card glass-card">
-			<view class="host-header">
-				<image class="host-avatar" :src="meetup.hostAvatar" mode="aspectFill" />
-				<view>
-					<text class="host-name">局主 · {{ meetup.hostName }}</text>
-					<text class="host-sub">实名同校认证 · 好评率 100%</text>
+		<view class="content">
+			<view class="card info">
+				<view class="row">
+					<text class="symbol">▦</text>
+					<view>
+						<text class="strong">{{ m.time }}</text>
+						<text class="note">{{ frisbee ? '提前 10 分钟签到热身 · 雨天自动顺延' : m.desc }}</text>
+					</view>
+				</view>
+				<view class="row">
+					<text class="symbol pin">⌖</text>
+					<view class="flex">
+						<text class="strong">{{ m.location }}</text>
+						<text class="note">{{ m.distanceText }}</text>
+					</view>
+					<text class="pill soft" @tap="directions">导航</text>
 				</view>
 			</view>
-			<text class="desc-text">{{ meetup.desc }}</text>
+			<view class="card">
+				<view class="row">
+					<image class="avatar host" :src="m.hostAvatar" />
+					<view class="flex">
+						<text class="strong">{{ m.hostName }} · 发起人</text>
+						<text class="pill soft">{{ m.hostCollege }}</text>
+						<text class="note">{{ m.hostStats }}</text>
+					</view>
+					<text class="pill follow" @tap="follow">{{ followed ? '已关注' : '关注' }}</text>
+				</view>
+				<view class="between members">
+					<text class="strong">已加入同校搭子 {{ m.joinedCount }} / {{ m.maxCount }}</text>
+					<text v-if="frisbee" class="small">男女比例 7:6 ›</text>
+				</view>
+				<view class="row">
+					<image v-for="src in m.members" :key="src" class="avatar" :src="src" />
+					<text v-if="m.joinedCount > m.members.length" class="more center">
+						+{{ m.joinedCount - m.members.length }}
+					</text>
+					<text v-if="frisbee" class="pill soft">零基础友好</text>
+				</view>
+			</view>
+			<view class="card">
+				<text class="title">活动节奏 &amp; 装备贴士</text>
+				<view class="row schedule">
+					<view v-for="s in m.schedule" :key="s.time" class="flex">
+						<text>{{ s.time }}</text>
+						<view>{{ s.label }}</view>
+					</view>
+				</view>
+			</view>
 		</view>
-
-		<view class="fixed-cta">
-			<view class="cta-btn" :class="{ 'is-joined': meetup.joined }" @tap="handleJoin">
-				<text>{{ meetup.joined ? '已加入本局 · 点击退出' : '申请加入这个搭子局' }}</text>
+		<view class="dock">
+			<view class="action secondary" @tap="chat">💬 群聊</view>
+			<view class="action primary" @tap="join">
+				{{ m.joined ? '已加入 · 退出本局' : seats ? '立即加入这局' : '本局已满' }}
+				<text class="pill seats">仅余{{ seats }}席</text>
 			</view>
 		</view>
 	</view>
@@ -49,180 +77,276 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { appStore, toggleJoinMeetup } from '@/store/appStore.js'
-
-const meetupId = ref('mtp-frisbee')
-
-onLoad((options) => {
-	if (options && options.id) {
-		meetupId.value = options.id
-	}
+import SubNavBar from '@/components/SubNavBar.vue'
+import { appStore, toggleJoinMeetup, persistStore } from '@/store/appStore.js'
+const id = ref('mtp-frisbee')
+onLoad((o) => {
+	if (o.id) id.value = o.id
 })
-
-const meetup = computed(() => {
-	return appStore.meetups.find((m) => m.id === meetupId.value) || appStore.meetups[0]
-})
-
-function goBack() {
-	uni.navigateBack({ fail: () => uni.reLaunch({ url: '/pages/community/feed' }) })
+const m = computed(
+	() =>
+		appStore.meetups.find((x) => x.id === id.value) ||
+		appStore.meetups.find((x) => x.id === 'mtp-frisbee') ||
+		appStore.meetups[0]
+)
+const frisbee = computed(() => m.value.id === 'mtp-frisbee')
+const seats = computed(() => Math.max(0, m.value.maxCount - m.value.joinedCount))
+const followed = computed(() => !!m.value.followed)
+function follow() {
+	const value = !followed.value
+	appStore.meetups
+		.filter((x) => x.hostName === m.value.hostName)
+		.forEach((x) => {
+			x.followed = value
+		})
+	persistStore()
 }
-
-function handleJoin() {
-	toggleJoinMeetup(meetup.value.id)
-	uni.showToast({
-		title: meetup.value.joined ? '加入成功，记得准时集合！' : '已退出该组局',
-		icon: 'none'
+function join() {
+	if (!m.value.joined && !seats.value) return
+	if (!m.value.joined && m.value.campusOnly && !appStore.auth.verified) {
+		uni.navigateTo({ url: '/pages/auth/verify' })
+		return
+	}
+	toggleJoinMeetup(m.value.id)
+}
+function chat() {
+	uni.navigateTo({ url: '/pages/social/chat' })
+}
+function directions() {
+	uni.showModal({
+		title: '集合地点',
+		content: m.value.location + '\n' + m.value.distanceText,
+		confirmText: '复制地点',
+		success: (r) => {
+			if (r.confirm) uni.setClipboardData({ data: m.value.location })
+		},
 	})
+}
+function share() {
+	uni.setClipboardData({ data: [m.value.title, m.value.time, m.value.location].join('\n') })
 }
 </script>
 
 <style scoped>
-.cover-wrap {
-	height: 460rpx;
-	position: relative;
-	overflow: hidden;
+.screen {
+	font-size: 24rpx;
+	box-sizing: border-box;
+	color: #141619;
+	background-size: 100% 420rpx;
+	background-repeat: no-repeat;
 }
-
-.cover-img {
+.content {
+	position: relative;
+	padding: 0 32rpx;
+}
+.row,
+.between,
+.center {
+	display: flex;
+	align-items: center;
+}
+.between {
+	justify-content: space-between;
+	gap: 12rpx;
+}
+.center {
+	justify-content: center;
+}
+.row {
+	gap: 14rpx;
+}
+.flex {
+	flex: 1;
+	min-width: 0;
+}
+.title {
+	font-size: 28rpx;
+	font-weight: 850;
+}
+.strong {
+	font-weight: 750;
+}
+.small {
+	font-size: 21rpx;
+	color: #53617a;
+}
+.note {
+	display: block;
+	font-size: 19rpx;
+	color: #687690;
+	margin-top: 5rpx;
+}
+.pill {
+	display: inline-block;
+	padding: 5rpx 16rpx;
+	border-radius: 99rpx;
+	font-size: 19rpx;
+	line-height: 1.4;
+	font-weight: 750;
+}
+.lime {
+	background: #c6fa4b;
+	color: #151619;
+}
+.black {
+	background: #141619;
+	color: white;
+}
+.card {
+	background: rgba(255, 255, 255, 0.96);
+	border-radius: 38rpx;
+	padding: 26rpx;
+	margin: 24rpx 0;
+}
+.avatar {
+	width: 68rpx;
+	height: 68rpx;
+	border-radius: 50%;
+	background: #eef3f6;
+}
+.photo,
+.shade {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 }
-
-.cover-scrim {
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(180deg, rgba(20, 22, 25, 0.25) 0%, rgba(20, 22, 25, 0.85) 100%);
+.shade {
+	background: linear-gradient(
+		180deg,
+		rgba(12, 14, 30, 0.18),
+		rgba(12, 14, 30, 0.08) 34%,
+		rgba(12, 14, 30, 0.83)
+	);
 }
-
-.top-bar {
-	position: absolute;
-	top: 0;
-	left: 32rpx;
-	right: 32rpx;
-	z-index: 3;
-}
-
-.back-pill {
-	display: inline-block;
-	color: #ffffff;
-	font-size: 26rpx;
-	font-weight: 700;
-	background: rgba(255, 255, 255, 0.2);
-	backdrop-filter: blur(12px);
-	padding: 12rpx 24rpx;
-	border-radius: 999rpx;
-}
-
-.cover-info {
-	position: absolute;
-	left: 32rpx;
-	right: 32rpx;
-	bottom: 36rpx;
-	z-index: 3;
-}
-
-.sport-badge {
-	display: inline-block;
-	background: #A7F3D0;
-	color: #141619;
-	font-size: 22rpx;
-	font-weight: 800;
-	padding: 8rpx 20rpx;
-	border-radius: 999rpx;
-	margin-bottom: 12rpx;
-}
-
-.cover-title {
-	display: block;
-	font-size: 44rpx;
-	font-weight: 900;
-	color: #ffffff;
-}
-
-.info-card {
-	margin: 24rpx 32rpx 0;
-	padding: 28rpx 30rpx;
-}
-
-.meta-row {
-	display: flex;
-	justify-content: space-between;
-	padding: 14rpx 0;
-	border-bottom: 2rpx solid rgba(20, 22, 25, 0.06);
-}
-
-.meta-row:last-child {
-	border-bottom: none;
-}
-
-.meta-label {
-	font-size: 26rpx;
-	color: var(--ink-secondary);
-}
-
-.meta-val {
-	font-size: 26rpx;
-	font-weight: 700;
-	color: var(--ink-primary);
-}
-
-.host-header {
-	display: flex;
-	align-items: center;
-	gap: 20rpx;
-	margin-bottom: 20rpx;
-}
-
-.host-avatar {
-	width: 84rpx;
-	height: 84rpx;
-	border-radius: 50%;
-}
-
-.host-name {
-	display: block;
-	font-size: 30rpx;
-	font-weight: 800;
-	color: var(--ink-primary);
-}
-
-.host-sub {
-	display: block;
-	font-size: 22rpx;
-	color: #10B981;
-	margin-top: 4rpx;
-}
-
-.desc-text {
-	font-size: 28rpx;
-	line-height: 1.65;
-	color: var(--ink-secondary);
-}
-
-.fixed-cta {
+.dock {
 	position: fixed;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	padding: 20rpx 32rpx calc(env(safe-area-inset-bottom, 0px) + 28rpx);
-	background: rgba(243, 250, 247, 0.92);
-	backdrop-filter: blur(16px);
+	z-index: 8;
+	bottom: calc(24rpx + env(safe-area-inset-bottom));
+	left: 32rpx;
+	right: 32rpx;
+	display: flex;
+	gap: 18rpx;
 }
-
-.cta-btn {
-	height: 98rpx;
-	border-radius: 999rpx;
-	background: #141619;
-	color: #A7F3D0;
+.action {
+	height: 90rpx;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 32rpx;
+	gap: 14rpx;
+	border-radius: 99rpx;
+	font-size: 25rpx;
 	font-weight: 800;
 }
-
-.cta-btn.is-joined {
-	background: #10B981;
-	color: #ffffff;
+.secondary {
+	background: white;
+	border: 2rpx solid #eaecf0;
+	padding: 0 40rpx;
+}
+.primary {
+	flex: 1;
+	background: #141619;
+	color: #c6fa4b;
+}
+.screen {
+	background-color: #f3faf7;
+}
+.hero {
+	position: relative;
+	height: calc(475rpx + var(--status-bar-height, 0rpx));
+	color: white;
+	background: #126d61;
+}
+.hero .shade {
+	background: linear-gradient(180deg, #062d3738, #10444010 40%, #092d309c 74%, #f3faf7);
+}
+.hero-copy {
+	position: absolute;
+	bottom: 91rpx;
+	left: 32rpx;
+	right: 32rpx;
+}
+.headline {
+	font-size: 43rpx;
+	font-weight: 900;
+	margin-top: 8rpx;
+}
+.info {
+	position: relative;
+	margin-top: -68rpx;
+	padding: 10rpx 30rpx;
+}
+.info > .row {
+	min-height: 98rpx;
+	padding: 14rpx 0;
+}
+.info > .row + .row {
+	border-top: 2rpx solid #edf2ef;
+}
+.symbol,
+.more {
+	background: #dafbed;
+	color: #05a773;
+	font-weight: 800;
+}
+.symbol {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 66rpx;
+	height: 66rpx;
+	border-radius: 20rpx;
+	font-size: 39rpx;
+	flex-shrink: 0;
+}
+.pin {
+	background: #e0f4fc;
+	color: #009be5;
+}
+.soft {
+	background: #e8faf2;
+	color: #00815a;
+	font-size: 17rpx;
+}
+.follow {
+	background: #f1f5f3;
+	color: #141619;
+}
+.host {
+	width: 80rpx;
+	height: 80rpx;
+	border: 3rpx solid #0cbd83;
+}
+.members {
+	border-top: 2rpx solid #eff2ef;
+	margin: 22rpx 0 14rpx;
+	padding-top: 17rpx;
+	font-size: 22rpx;
+}
+.more {
+	width: 66rpx;
+	height: 66rpx;
+	border-radius: 50%;
+	font-size: 22rpx;
+}
+.schedule {
+	margin-top: 15rpx;
+	text-align: center;
+}
+.schedule > view {
+	background: #f2f9f5;
+	border-radius: 20rpx;
+	padding: 13rpx 3rpx;
+	font-size: 21rpx;
+	font-weight: 700;
+}
+.schedule text {
+	display: block;
+	color: #00a775;
+	margin-bottom: 4rpx;
+}
+.seats {
+	background: white;
+	color: #141619;
 }
 </style>

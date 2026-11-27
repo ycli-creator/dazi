@@ -1,271 +1,372 @@
 <template>
-	<view class="page-shell page-shell--event safe-top">
-		<view class="header-row">
-			<image class="art-title" src="/static/typography/TYP-03.png" mode="heightFix" />
-			<view class="rank-pill" @tap="go('/pages/events/ranking')">校园榜单 ›</view>
-		</view>
-
-		<!-- 主视觉赛事 Hero 卡 [IMG-03] -->
-		<view class="event-hero" @tap="openDetail(featuredEvent.id)">
-			<image class="event-hero-img" :src="featuredEvent.cover" mode="aspectFill" />
-			<view class="event-hero-scrim"></view>
-			<view class="event-hero-body">
-				<view class="hero-top-row">
-					<view class="live-badge">LIVE · 夜场焦点战</view>
-					<image class="emblem-sm" :src="featuredEvent.emblem" mode="aspectFit" />
+	<view class="page-shell page-shell--event safe-top screen">
+		<text class="watermark">LEAGUE</text>
+		<view class="content">
+			<view class="row">
+				<view class="search row flex">
+					<text class="lens"></text>
+					<input v-model="query" class="flex" placeholder="搜学院足球杯 / 羽毛球赛 / 两校联赛" />
 				</view>
-				<view>
-					<text class="hero-title">{{ featuredEvent.title }}</text>
-					<text class="hero-sub">{{ featuredEvent.subtitle }}</text>
-					<view class="hero-foot">
-						<text class="hero-time">{{ featuredEvent.time }}</text>
-						<view class="hero-cta">查看赛况</view>
+				<view class="bell center" @tap="go('/pages/social/inbox')">🔔</view>
+			</view>
+			<image class="art" src="/static/typography/TYP-03.png" mode="aspectFit" />
+			<text class="small">燃出热爱，为你的学院呐喊助威</text>
+			<view class="club" @tap="go('/pages/events/ranking')">
+				<view class="between club-head">
+					<view class="row">
+						<image class="crest" src="/static/emblems/EMB-07.png" mode="aspectFit" />
+						<text class="title">东师田径俱乐部</text>
+						<text class="pill lime">Lv.6</text>
+					</view>
+					<text>328位同校成员 ›</text>
+				</view>
+				<view class="between stats">
+					<view v-for="stat in stats" :key="stat[0]">
+						<text class="kinetic-num">{{ stat[0] }}</text>
+						<text>{{ stat[1] }}</text>
 					</view>
 				</view>
 			</view>
-		</view>
-
-		<!-- 赛事盾徽快览 [EMB-01 ~ EMB-04] -->
-		<view class="section-head">
-			<text class="section-title">热门校园联赛</text>
-			<text class="section-sub">冰川蓝 × 电光紫频道</text>
-		</view>
-
-		<view class="event-list">
-			<view
-				v-for="evt in otherEvents"
-				:key="evt.id"
-				class="event-card"
-				@tap="openDetail(evt.id)"
-			>
-				<image class="event-cover" :src="evt.cover" mode="aspectFill" />
-				<view class="event-scrim"></view>
-				<view class="event-overlay">
-					<image class="event-emblem" :src="evt.emblem" mode="aspectFit" />
-					<view class="event-texts">
-						<text class="event-name">{{ evt.title }}</text>
-						<text class="event-desc">{{ evt.subtitle }}</text>
-						<text class="event-meta">{{ evt.participants }} 人已关注 · {{ evt.joined ? '已报名' : '可报名' }}</text>
+			<view class="between heading">
+				<view class="row">
+					<text class="title">校园热赛日历</text>
+					<text class="pill live">LIVE</text>
+				</view>
+				<text class="small" @tap="allEvents">全部赛事 ›</text>
+			</view>
+			<view v-for="group in groups" :key="group.date" class="calendar">
+				<view class="date">
+					<text>{{ group.date }}</text>
+					<text class="note">{{ group.day }}</text>
+					<view class="dot"></view>
+				</view>
+				<view class="tiles">
+					<view
+						v-for="event in group.items"
+						:key="event.id"
+						class="tile"
+						:class="{ main: event.homeTeam }"
+						@tap="open(event)"
+					>
+						<image class="photo" :src="event.cover" mode="aspectFill" />
+						<view class="shade"></view>
+						<view class="tile-head between">
+							<image class="crest" :src="event.emblem" mode="aspectFit" />
+							<text class="pill lime">
+								{{ event.homeTeam ? '报名中' : event.id === 'evt-inter-league' ? '热报中' : '即将开赛' }}
+							</text>
+						</view>
+						<view class="copy">
+							<text class="name">{{ event.title }}</text>
+							<text>{{ event.subtitle }}</text>
+						</view>
+						<view v-if="event.homeTeam" class="foot between">
+							<text>{{ event.participants }}位校友已助威</text>
+							<text class="pill enter">进实况直播 ›</text>
+						</view>
 					</view>
 				</view>
 			</view>
+			<view v-if="!groups.length" class="card center">暂无匹配赛事</view>
 		</view>
-
 		<FloatingTabBar current="events" />
 	</view>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import FloatingTabBar from '@/components/FloatingTabBar.vue'
 import { appStore } from '@/store/appStore.js'
-
-const featuredEvent = computed(() => appStore.events[0])
-const otherEvents = computed(() => appStore.events.slice(1))
-
+const query = ref('')
+const stats = [
+	['532.6', '本月里程(km)'],
+	['18', '进行中赛事'],
+	['No.23', '我的学院排名'],
+]
+const groups = computed(() => {
+	const matches = appStore.events.filter((e) =>
+		(e.title + e.league + e.subtitle).toLowerCase().includes(query.value.trim().toLowerCase())
+	)
+	return [
+		{ date: '05.18', day: '周六', items: matches.filter((e) => e.homeTeam) },
+		{ date: '05.25', day: '周日', items: matches.filter((e) => !e.homeTeam) },
+	].filter((group) => group.items.length)
+})
 function go(url) {
 	uni.navigateTo({ url })
 }
-
-function openDetail(id) {
-	uni.navigateTo({ url: `/pages/events/detail?id=${id}` })
+function open(event) {
+	go('/pages/events/detail?id=' + event.id)
+}
+function allEvents() {
+	query.value = ''
+	uni.showActionSheet({
+		itemList: appStore.events.map((e) => e.title),
+		success: (r) => open(appStore.events[r.tapIndex]),
+	})
 }
 </script>
 
 <style scoped>
-.header-row {
-	padding: 0 32rpx 20rpx;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.art-title {
-	height: 82rpx;
-	width: 260rpx;
-}
-
-.rank-pill {
+.screen {
 	font-size: 24rpx;
-	font-weight: 700;
-	color: #ffffff;
-	background: #1B1538;
-	padding: 14rpx 26rpx;
-	border-radius: 999rpx;
+	box-sizing: border-box;
+	color: #141619;
+	background-size: 100% 420rpx;
+	background-repeat: no-repeat;
 }
-
-.event-hero {
-	margin: 8rpx 32rpx 30rpx;
-	height: 360rpx;
-	border-radius: 40rpx;
-	overflow: hidden;
+.content {
 	position: relative;
-	box-shadow: 0 18rpx 42rpx rgba(27, 21, 56, 0.22);
-}
-
-.event-hero-img {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	inset: 0;
-}
-
-.event-hero-scrim {
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(180deg, rgba(27, 21, 56, 0.2) 0%, rgba(27, 21, 56, 0.88) 100%);
-}
-
-.event-hero-body {
-	position: relative;
-	z-index: 2;
-	height: 100%;
-	padding: 28rpx 30rpx;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-}
-
-.hero-top-row {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-}
-
-.live-badge {
-	background: #B8F22C;
-	color: #1B1538;
-	font-size: 22rpx;
-	font-weight: 800;
-	padding: 8rpx 20rpx;
-	border-radius: 999rpx;
-}
-
-.emblem-sm {
-	width: 72rpx;
-	height: 72rpx;
-}
-
-.hero-title {
-	display: block;
-	font-size: 40rpx;
-	font-weight: 800;
-	color: #ffffff;
-}
-
-.hero-sub {
-	display: block;
-	font-size: 24rpx;
-	color: rgba(255, 255, 255, 0.82);
-	margin-top: 8rpx;
-}
-
-.hero-foot {
-	margin-top: 20rpx;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-}
-
-.hero-time {
-	font-size: 22rpx;
-	color: #CBE7FF;
-}
-
-.hero-cta {
-	background: #6C3CE9;
-	color: #ffffff;
-	font-size: 24rpx;
-	font-weight: 700;
-	padding: 12rpx 26rpx;
-	border-radius: 999rpx;
-}
-
-.section-head {
-	margin: 0 32rpx 20rpx;
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-}
-
-.section-title {
-	font-size: 34rpx;
-	font-weight: 800;
-	color: #1B1538;
-}
-
-.section-sub {
-	font-size: 22rpx;
-	color: #6C3CE9;
-	font-weight: 600;
-}
-
-.event-list {
 	padding: 0 32rpx;
-	display: flex;
-	flex-direction: column;
-	gap: 24rpx;
 }
-
-.event-card {
-	height: 248rpx;
-	border-radius: 36rpx;
-	overflow: hidden;
-	position: relative;
-	box-shadow: var(--shadow-soft);
-}
-
-.event-cover {
-	width: 100%;
-	height: 100%;
-	position: absolute;
-	inset: 0;
-}
-
-.event-scrim {
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(90deg, rgba(27, 21, 56, 0.9) 0%, rgba(27, 21, 56, 0.45) 62%, rgba(27, 21, 56, 0.1) 100%);
-}
-
-.event-overlay {
-	position: relative;
-	z-index: 2;
-	height: 100%;
-	padding: 28rpx;
+.row,
+.between,
+.center {
 	display: flex;
 	align-items: center;
-	gap: 24rpx;
 }
-
-.event-emblem {
-	width: 96rpx;
-	height: 96rpx;
-	flex-shrink: 0;
+.between {
+	justify-content: space-between;
+	gap: 12rpx;
 }
-
-.event-texts {
+.center {
+	justify-content: center;
+}
+.row {
+	gap: 14rpx;
+}
+.flex {
+	flex: 1;
+	min-width: 0;
+}
+.title {
+	font-size: 28rpx;
+	font-weight: 850;
+}
+.small {
+	font-size: 21rpx;
+	color: #53617a;
+}
+.note {
+	display: block;
+	font-size: 19rpx;
+	color: #687690;
+	margin-top: 5rpx;
+}
+.pill {
+	display: inline-block;
+	padding: 5rpx 16rpx;
+	border-radius: 99rpx;
+	font-size: 19rpx;
+	line-height: 1.4;
+	font-weight: 750;
+}
+.lime {
+	background: #c6fa4b;
+	color: #151619;
+}
+.card {
+	background: rgba(255, 255, 255, 0.96);
+	border-radius: 38rpx;
+	padding: 26rpx;
+	margin: 24rpx 0;
+}
+.photo,
+.shade {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.shade {
+	background: linear-gradient(
+		180deg,
+		rgba(12, 14, 30, 0.18),
+		rgba(12, 14, 30, 0.08) 34%,
+		rgba(12, 14, 30, 0.83)
+	);
+}
+.screen {
+	background-color: #f4f5fb;
+	color: #1b1538;
+}
+.watermark {
+	color: #7041db;
+	right: -28rpx;
+}
+.search,
+.bell {
+	background: rgba(255, 255, 255, 0.89);
+	border-radius: 40rpx;
+	height: 66rpx;
+}
+.search {
+	padding: 0 28rpx;
+}
+.search input {
+	font-size: 22rpx;
+}
+.bell {
+	width: 66rpx;
+	font-size: 32rpx;
+}
+.lens {
+	width: 24rpx;
+	height: 24rpx;
+	border: 3rpx solid #667690;
+	border-radius: 50%;
+	position: relative;
+}
+.lens:after {
+	content: '';
+	position: absolute;
+	width: 14rpx;
+	height: 3rpx;
+	background: #667690;
+	transform: rotate(45deg);
+	right: -10rpx;
+	bottom: -4rpx;
+}
+.art {
+	display: block;
+	width: 236rpx;
+	height: 76rpx;
+	margin: 23rpx 0 0;
+}
+.club {
+	margin: 24rpx 0;
+	padding: 26rpx 32rpx;
+	border-radius: 43rpx;
+	color: white;
+	background: linear-gradient(30deg, #302889, #6c3ce9);
+	box-shadow: 0 15rpx 30rpx #35256b30;
+}
+.club-head {
+	font-size: 18rpx;
+	padding-bottom: 20rpx;
+	border-bottom: 2rpx solid #ffffff35;
+}
+.club-head .row {
+	gap: 7rpx;
+}
+.crest {
+	width: 49rpx;
+	height: 49rpx;
+}
+.club .crest {
+	width: 40rpx;
+	height: 40rpx;
+}
+.stats {
+	padding-top: 20rpx;
+	font-size: 19rpx;
+}
+.stats text {
+	display: block;
+}
+.stats .kinetic-num {
+	font-size: 45rpx;
+}
+.stats > view:last-child .kinetic-num {
+	color: #c6fa4b;
+}
+.heading {
+	margin: 20rpx 0;
+}
+.live {
+	background: #6c3ce9;
+	color: white;
+}
+.calendar {
+	display: flex;
+	gap: 18rpx;
+	margin-bottom: 24rpx;
+}
+.date {
+	width: 78rpx;
+	text-align: center;
+	font-weight: 700;
+	position: relative;
+}
+.dot {
+	width: 14rpx;
+	height: 14rpx;
+	background: #6c3ce9;
+	border-radius: 50%;
+	margin: 9rpx auto;
+}
+.calendar:has(.main) .date:after {
+	content: '';
+	position: absolute;
+	top: 82rpx;
+	bottom: 32rpx;
+	width: 3rpx;
+	background: #d3daea;
+	left: 50%;
+}
+.tiles {
 	flex: 1;
 	display: flex;
-	flex-direction: column;
-	gap: 8rpx;
+	gap: 16rpx;
 }
-
-.event-name {
-	font-size: 32rpx;
-	font-weight: 800;
-	color: #ffffff;
+.tile {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	height: 223rpx;
+	overflow: hidden;
+	border-radius: 34rpx;
+	color: white;
+	background: #24203a;
 }
-
-.event-desc {
-	font-size: 24rpx;
-	color: rgba(255, 255, 255, 0.8);
+.main {
+	height: 250rpx;
 }
-
-.event-meta {
-	font-size: 22rpx;
-	color: #B8F22C;
-	font-weight: 600;
-	margin-top: 6rpx;
+.tile-head,
+.copy,
+.foot {
+	position: absolute;
+	left: 22rpx;
+	right: 22rpx;
+}
+.tile-head {
+	top: 17rpx;
+}
+.copy {
+	bottom: 21rpx;
+	font-size: 19rpx;
+}
+.name {
+	display: block;
+	font-weight: 850;
+	font-size: 25rpx;
+	line-height: 1.18;
+	margin-bottom: 6rpx;
+}
+.main .copy {
+	top: 27rpx;
+	bottom: auto;
+	left: 24rpx;
+	right: 130rpx;
+}
+.main .name {
+	font-size: 30rpx;
+}
+.main .tile-head {
+	justify-content: flex-end;
+}
+.main .crest {
+	position: absolute;
+	right: 0;
+	top: 48rpx;
+}
+.foot {
+	bottom: 24rpx;
+	font-size: 20rpx;
+	font-weight: 700;
+}
+.enter {
+	background: white;
+	color: #1b1538;
 }
 </style>
